@@ -1,0 +1,27 @@
+name: Scaffold
+description: Generate or modify repository scaffold
+title: "Scaffold: <short description>"
+labels: ["copilot", "scaffold"]
+body:
+  - type: textarea
+    attributes:
+      label: Goal
+      description: What must be created
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Scope
+      description: What is allowed
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Constraints
+      description: Architectural constraints (README / ADR)
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Non-goals
+      description: Explicit exclusions

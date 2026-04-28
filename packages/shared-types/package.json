@@ -1,0 +1,13 @@
+{
+  "name": "@saas/shared-types",
+  "version": "0.1.0",
+  "description": "Shared TypeScript types for SaaS Platform",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "pnpm --dir ../.. exec tsc -b packages/shared-types/tsconfig.json",
+    "clean": "rm -rf dist"
+  }
+}

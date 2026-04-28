@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+.mypy_cache/
+*.egg-info/
+.pytest_cache/
+.coverage
+.DS_Store
+*.log
+.vscode/
+!.vscode/settings.json
+!.vscode/pyrightconfig.json

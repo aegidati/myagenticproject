@@ -1,0 +1,16 @@
+{
+  "name": "@saas/auth-shared",
+  "version": "0.1.0",
+  "description": "Shared authentication utilities for SaaS Platform",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "pnpm --dir ../.. exec tsc -b packages/auth-shared/tsconfig.json",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@saas/shared-types": "workspace:*"
+  }
+}

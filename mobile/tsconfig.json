@@ -1,0 +1,18 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": false,
+    "jsx": "react-native",
+    "paths": {
+      "@saas/shared-types": ["../packages/shared-types/index.ts"],
+      "@saas/shared-types/*": ["../packages/shared-types/*"],
+      "@saas/api-client": ["../packages/api-client/index.ts"],
+      "@saas/api-client/*": ["../packages/api-client/*"],
+      "@saas/auth-shared": ["../packages/auth-shared/index.ts"],
+      "@saas/auth-shared/*": ["../packages/auth-shared/*"]
+    }
+  },
+  "include": ["src", "app"],
+  "exclude": ["dist", "node_modules"]
+}

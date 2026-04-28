@@ -1,0 +1,30 @@
+{
+  "name": "saas-project-template",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.33.2",
+  "workspaces": [
+    "web",
+    "packages/*",
+    "mobile"
+  ],
+  "scripts": {
+    "bootstrap:dev": "powershell -ExecutionPolicy Bypass -File ./scripts/bootstrap-dev.ps1",
+    "bootstrap:web": "pnpm run bootstrap:dev && pnpm run start:web",
+    "bootstrap:all": "pnpm run bootstrap:dev && pnpm run dev:all",
+    "typecheck": "pnpm run typecheck:packages && pnpm run typecheck:web",
+    "typecheck:web": "pnpm --filter saas-web run typecheck",
+    "typecheck:packages": "pnpm exec tsc -p tsconfig.packages.json --noEmit",
+    "typecheck:mobile": "pnpm --filter saas-mobile run typecheck",
+    "build:types": "pnpm exec tsc -b packages/shared-types/tsconfig.json packages/api-client/tsconfig.json packages/ui-kit/tsconfig.json packages/auth-shared/tsconfig.json",
+    "build:web": "pnpm --filter saas-web build",
+    "dev:web": "pnpm --filter saas-web dev",
+    "start:web": "pnpm --filter saas-web dev",
+    "start:backend": "cd backend && .venv\\Scripts\\python.exe -m uvicorn main:app --reload --host 127.0.0.1 --port 8000",
+    "dev:all": "concurrently \"pnpm run start:backend\" \"pnpm run start:web\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "typescript": "^5.3.0"
+  }
+}

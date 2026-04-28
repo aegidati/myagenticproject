@@ -1,0 +1,6 @@
+packages:
+  - web
+  - packages/*
+  - mobile
+allowBuilds:
+  esbuild: false

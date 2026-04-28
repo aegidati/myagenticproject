@@ -1,0 +1,34 @@
+{
+  "name": "saas-web",
+  "version": "0.1.0",
+  "description": "React SPA for SaaS Platform",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "pnpm --dir .. exec tsc -p web/tsconfig.json --noEmit && vite build",
+    "typecheck": "pnpm --dir .. exec tsc -p web/tsconfig.json --noEmit",
+    "preview": "vite preview",
+    "lint": "eslint src --ext ts,tsx"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.20.0",
+    "axios": "^1.6.0",
+    "@saas/shared-types": "workspace:*",
+    "@saas/api-client": "workspace:*",
+    "@saas/ui-kit": "workspace:*",
+    "@saas/auth-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "@types/node": "^20.10.0",
+    "vite": "^5.0.0",
+    "@vitejs/plugin-react": "^4.2.0",
+    "eslint": "^8.55.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0"
+  }
+}

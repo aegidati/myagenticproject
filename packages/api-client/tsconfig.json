@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "outDir": "dist",
+    "rootDir": "."
+  },
+  "references": [{ "path": "../shared-types" }],
+  "include": ["index.ts"],
+  "exclude": ["dist", "node_modules"]
+}

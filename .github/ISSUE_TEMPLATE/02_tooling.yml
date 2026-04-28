@@ -1,0 +1,27 @@
+name: Tooling
+description: Tooling, configuration, or developer experience fixes
+title: "Tooling: <short description>"
+labels: ["copilot", "tooling"]
+body:
+  - type: textarea
+    attributes:
+      label: Problem
+      description: What is broken or incomplete
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Expected outcome
+      description: What should work after the fix
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Constraints
+      description: Scope and architectural limits
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Non-goals
+      description: What must NOT be done

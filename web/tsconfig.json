@@ -1,0 +1,20 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@saas/shared-types": ["../packages/shared-types/index.ts"],
+      "@saas/shared-types/*": ["../packages/shared-types/*"],
+      "@saas/api-client": ["../packages/api-client/index.ts"],
+      "@saas/api-client/*": ["../packages/api-client/*"],
+      "@saas/ui-kit": ["../packages/ui-kit/index.tsx"],
+      "@saas/ui-kit/*": ["../packages/ui-kit/*"],
+      "@saas/auth-shared": ["../packages/auth-shared/index.ts"],
+      "@saas/auth-shared/*": ["../packages/auth-shared/*"]
+    }
+  },
+  "include": ["src"],
+  "exclude": ["dist", "node_modules"]
+}

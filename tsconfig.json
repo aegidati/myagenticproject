@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@saas/shared-types": ["./packages/shared-types/index.ts"],
+      "@saas/shared-types/*": ["./packages/shared-types/*"],
+      "@saas/api-client": ["./packages/api-client/index.ts"],
+      "@saas/api-client/*": ["./packages/api-client/*"],
+      "@saas/ui-kit": ["./packages/ui-kit/index.tsx"],
+      "@saas/ui-kit/*": ["./packages/ui-kit/*"],
+      "@saas/auth-shared": ["./packages/auth-shared/index.ts"],
+      "@saas/auth-shared/*": ["./packages/auth-shared/*"]
+    }
+  },
+  "include": ["packages/**/*.ts", "packages/**/*.tsx", "web/**/*.ts", "web/**/*.tsx", "mobile/**/*.ts", "mobile/**/*.tsx"],
+  "exclude": ["node_modules", "**/dist", "**/.venv"]
+}

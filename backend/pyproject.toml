@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "saas-platform"
+version = "0.1.0"
+description = "SaaS Platform Backend - FastAPI multi-tenant application"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.104.1",
+    "uvicorn[standard]==0.24.0",
+    "pydantic==2.5.0",
+    "pydantic-settings==2.1.0",
+    "python-jose[cryptography]==3.3.0",
+    "passlib[bcrypt]==1.7.4",
+    "sqlalchemy==2.0.23",
+    "psycopg2-binary==2.9.9",
+    "pymongo==4.6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==7.4.3",
+    "pytest-asyncio==0.21.1",
+    "httpx<0.28.0",
+    "black==23.12.0",
+    "isort==5.13.2",
+    "pylint==3.0.3",
+    "mypy==1.7.1",
+]
+
+[tool.setuptools]
+py-modules = ["main", "settings"]
+
+[tool.setuptools.packages.find]
+include = [
+    "adapters*",
+    "application*",
+    "auth*",
+    "billing*",
+    "context*",
+    "delegation*",
+    "domain*",
+    "infrastructure*",
+    "observability*",
+    "repositories*",
+]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+namespace_packages = true
+
+[tool.pylint]
+max-line-length = 100
+disable = [
+    "C0111",  # missing-docstring
+    "C0103",  # invalid-name
+]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.black]
+line-length = 100
+target-version = ['py311']
