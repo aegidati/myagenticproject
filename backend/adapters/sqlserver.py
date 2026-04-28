@@ -55,7 +55,11 @@ class SqlServerCompanyRepository(AbstractCompanyRepository):
             created_at=row["created_at"],
         )
 
-    def reassign_to_studio(self, company_id: CompanyId, studio_id: StudioId) -> None:
+    def reassign_to_studio(
+        self,
+        company_id: CompanyId,
+        studio_id: StudioId,
+    ) -> None:
         self._session.execute(
             text(
                 "UPDATE companies SET studio_id = :studio_id"
@@ -72,10 +76,31 @@ class SqlServerStudioRepository(AbstractStudioRepository):
     def __init__(self, session: Session) -> None:
         self._session = session
 
+    def list_all(self) -> list[Studio]:
+        rows = self._session.execute(
+            text(
+                "SELECT studio_id, platform_id, name, studio_type,"
+                " status, created_at"
+                " FROM studios"
+            )
+        ).mappings().all()
+        return [
+            Studio(
+                studio_id=StudioId(row["studio_id"]),
+                platform_id=PlatformId(row["platform_id"]),
+                name=row["name"],
+                studio_type=StudioType(row["studio_type"]),
+                status=StudioStatus(row["status"]),
+                created_at=row["created_at"],
+            )
+            for row in rows
+        ]
+
     def get_by_id(self, studio_id: StudioId) -> Studio | None:
         row = self._session.execute(
             text(
-                "SELECT studio_id, platform_id, name, studio_type, status, created_at"
+                "SELECT studio_id, platform_id, name, studio_type,"
+                " status, created_at"
                 " FROM studios WHERE studio_id = :id"
             ),
             {"id": str(studio_id)},
@@ -111,7 +136,9 @@ class SqlServerStudioRepository(AbstractStudioRepository):
         self._session.flush()
 
 
-class SqlServerDelegationRequestRepository(AbstractDelegationRequestRepository):
+class SqlServerDelegationRequestRepository(
+    AbstractDelegationRequestRepository,
+):
     """Delegation request repository backed by SQL Server via SQLAlchemy."""
 
     def __init__(self, session: Session) -> None:
@@ -144,7 +171,8 @@ class SqlServerDelegationRequestRepository(AbstractDelegationRequestRepository):
     def get_by_id(self, request_id: str) -> DelegationRequest | None:
         row = self._session.execute(
             text(
-                "SELECT request_id, company_id, source_studio_id, target_studio_id,"
+                "SELECT request_id, company_id, source_studio_id,"
+                " target_studio_id,"
                 "       requested_by, status, decided_by, rejection_reason"
                 " FROM delegation_requests WHERE request_id = :id"
             ),

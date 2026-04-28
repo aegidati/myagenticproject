@@ -20,7 +20,8 @@
     "build:web": "pnpm --filter saas-web build",
     "dev:web": "pnpm --filter saas-web dev",
     "start:web": "pnpm --filter saas-web dev",
-    "start:backend": "cd backend && .venv\\Scripts\\python.exe -m uvicorn main:app --reload --host 127.0.0.1 --port 8000",
+    "start:backend": "backend\\.venv\\Scripts\\python.exe -m uvicorn main:app --app-dir backend --reload --host 127.0.0.1 --port 8000",
+    "test:backend": "backend\\.venv\\Scripts\\python.exe -m pytest -q backend\\tests",
     "dev:all": "concurrently \"pnpm run start:backend\" \"pnpm run start:web\""
   },
   "devDependencies": {

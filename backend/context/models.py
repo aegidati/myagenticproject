@@ -43,7 +43,11 @@ def _resolve_scope(roles: list[Role]) -> RequestScope:
         return RequestScope.PLATFORM
     if role_set & {Role.SUBTENANT_ADMIN, Role.SUBTENANT_MEMBER}:
         # Pure company users – no studio roles present
-        studio_roles = role_set & {Role.TENANT_OWNER, Role.TENANT_ADMIN, Role.TENANT_MEMBER}
+        studio_roles = role_set & {
+            Role.TENANT_OWNER,
+            Role.TENANT_ADMIN,
+            Role.TENANT_MEMBER,
+        }
         if not studio_roles:
             return RequestScope.COMPANY
     return RequestScope.STUDIO
@@ -59,7 +63,8 @@ class RequestContext(BaseModel):
     studio_id:
         The Studio (Tenant) the request is operating under.
     company_id:
-        The Company (Sub-Tenant) the request is operating under, when applicable.
+        The Company (Sub-Tenant) the request is operating under,
+        when applicable.
     roles:
         Verbatim roles from the JWT claims.
     scope:
@@ -67,7 +72,7 @@ class RequestContext(BaseModel):
     """
 
     user_id: str
-    studio_id: str
+    studio_id: str | None = None
     company_id: str | None = None
     roles: list[Role] = Field(default_factory=list)
     scope: RequestScope = RequestScope.STUDIO

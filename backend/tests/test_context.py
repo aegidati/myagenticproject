@@ -22,20 +22,28 @@ from main import create_app
 
 
 class TestRequestContextFromClaims:
-    def _claims(self, roles: list[Role], company_id: str | None = None) -> JWTClaims:
+    def _claims(
+        self,
+        roles: list[Role],
+        company_id: str | None = None,
+        studio_id: str | None = "s-1",
+    ) -> JWTClaims:
         return JWTClaims(
             user_id="u-1",
-            studio_id="s-1",
+            studio_id=studio_id,
             current_company_id=company_id,
             roles=roles,
         )
 
     def test_superadmin_yields_platform_scope(self):
-        ctx = RequestContext.from_jwt_claims(self._claims([Role.SUPERADMIN]))
+        ctx = RequestContext.from_jwt_claims(
+            self._claims([Role.SUPERADMIN], studio_id=None)
+        )
         assert ctx.scope == RequestScope.PLATFORM
         assert ctx.is_platform is True
         assert ctx.is_studio is False
         assert ctx.is_company is False
+        assert ctx.studio_id is None
 
     def test_tenant_owner_yields_studio_scope(self):
         ctx = RequestContext.from_jwt_claims(self._claims([Role.TENANT_OWNER]))
@@ -43,7 +51,9 @@ class TestRequestContextFromClaims:
         assert ctx.is_studio is True
 
     def test_tenant_member_yields_studio_scope(self):
-        ctx = RequestContext.from_jwt_claims(self._claims([Role.TENANT_MEMBER]))
+        ctx = RequestContext.from_jwt_claims(
+            self._claims([Role.TENANT_MEMBER])
+        )
         assert ctx.scope == RequestScope.STUDIO
 
     def test_subtenant_only_yields_company_scope(self):
@@ -55,7 +65,7 @@ class TestRequestContextFromClaims:
         assert ctx.company_id == "c-1"
 
     def test_mixed_studio_and_company_roles_yields_studio(self):
-        """A user with both TENANT_MEMBER and SUBTENANT_ADMIN is considered Studio-scoped."""
+        """Mixed studio+company roles are resolved as studio scope."""
         ctx = RequestContext.from_jwt_claims(
             self._claims([Role.TENANT_MEMBER, Role.SUBTENANT_ADMIN])
         )
@@ -97,13 +107,19 @@ def client(app_with_ctx_route):
     return TestClient(app_with_ctx_route, raise_server_exceptions=True)
 
 
-def _jwt_headers(roles: list[Role], company_id: str | None = None) -> dict[str, str]:
-    """Build headers as expected by the current header-based placeholder dependency."""
+def _jwt_headers(
+    roles: list[Role],
+    company_id: str | None = None,
+) -> dict[str, str]:
+    claims = JWTClaims(
+        user_id="user-abc",
+        studio_id="studio-xyz" if Role.SUPERADMIN not in roles else None,
+        current_company_id=company_id,
+        roles=roles,
+    )
+    token = encode_access_token(claims)
     return {
-        "X-User-ID": "user-abc",
-        "X-Studio-ID": "studio-xyz",
-        **({"X-Company-ID": company_id} if company_id else {}),
-        "X-Roles": ",".join(r.value for r in roles),
+        "Authorization": f"Bearer {token}",
     }
 
 

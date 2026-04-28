@@ -1,40 +1,32 @@
-"""Request auth-context skeleton for user/studio/company scope."""
+"""Request auth-context dependency using Authorization Bearer tokens."""
 
 from fastapi import Header, HTTPException, status
 
-from auth.jwt_handler import JWTClaims, Role
+from auth.jwt_handler import JWTClaims, decode_access_token
 
 
 def get_request_context(
-    x_user_id: str | None = Header(default=None, alias="X-User-ID"),
-    x_studio_id: str | None = Header(default=None, alias="X-Studio-ID"),
-    x_company_id: str | None = Header(default=None, alias="X-Company-ID"),
-    x_roles: str | None = Header(default=None, alias="X-Roles"),
+    authorization: str | None = Header(default=None, alias="Authorization"),
 ) -> JWTClaims:
-    """Build a request context from headers for bootstrap/testing workflows.
-
-    This placeholder allows endpoint wiring before real auth middleware is added.
-    """
-    if not x_user_id or not x_studio_id:
+    """Build a request context from a Bearer JWT token."""
+    if not authorization:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing required auth context headers",
+            detail="Missing Authorization header",
         )
 
-    parsed_roles: list[Role] = []
-    if x_roles:
-        for role_name in [part.strip() for part in x_roles.split(",") if part.strip()]:
-            try:
-                parsed_roles.append(Role(role_name))
-            except ValueError as exc:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"Invalid role in X-Roles header: {role_name}",
-                ) from exc
+    scheme, _, token = authorization.partition(" ")
+    if scheme.lower() != "bearer" or not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid Authorization header format",
+        )
 
-    return JWTClaims(
-        user_id=x_user_id,
-        studio_id=x_studio_id,
-        current_company_id=x_company_id,
-        roles=parsed_roles,
-    )
+    claims = decode_access_token(token)
+    if claims is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired access token",
+        )
+
+    return claims

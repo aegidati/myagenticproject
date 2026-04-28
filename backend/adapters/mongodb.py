@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
 from pymongo.database import Database
 
 from delegation.transfer import (
@@ -49,7 +47,11 @@ class MongoCompanyRepository(AbstractCompanyRepository):
             created_at=doc["created_at"],
         )
 
-    def reassign_to_studio(self, company_id: CompanyId, studio_id: StudioId) -> None:
+    def reassign_to_studio(
+        self,
+        company_id: CompanyId,
+        studio_id: StudioId,
+    ) -> None:
         self._col.update_one(
             {"_id": str(company_id)},
             {"$set": {"studio_id": str(studio_id)}},
@@ -62,6 +64,20 @@ class MongoStudioRepository(AbstractStudioRepository):
     def __init__(self, db: Database) -> None:
         self._studios = db["studios"]
         self._companies = db["companies"]
+
+    def list_all(self) -> list[Studio]:
+        docs = self._studios.find({})
+        return [
+            Studio(
+                studio_id=StudioId(doc["_id"]),
+                platform_id=PlatformId(doc["platform_id"]),
+                name=doc["name"],
+                studio_type=StudioType(doc["studio_type"]),
+                status=StudioStatus(doc["status"]),
+                created_at=doc["created_at"],
+            )
+            for doc in docs
+        ]
 
     def get_by_id(self, studio_id: StudioId) -> Studio | None:
         doc = self._studios.find_one({"_id": str(studio_id)})

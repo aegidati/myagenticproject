@@ -12,16 +12,20 @@ from domain import Studio, StudioId
 
 
 class AbstractStudioRepository(ABC):
-	"""Contract for Studio read/write operations."""
+    """Contract for Studio read/write operations."""
 
-	@abstractmethod
-	def get_by_id(self, studio_id: StudioId) -> Studio | None:
-		"""Return Studio by ID or None when missing."""
+    @abstractmethod
+    def list_all(self) -> list[Studio]:
+        """Return all studios visible to the platform scope."""
 
-	@abstractmethod
-	def count_active_companies(self, studio_id: StudioId) -> int:
-		"""Return count of active companies currently attached to the studio."""
+    @abstractmethod
+    def get_by_id(self, studio_id: StudioId) -> Studio | None:
+        """Return Studio by ID or None when missing."""
 
-	@abstractmethod
-	def archive(self, studio_id: StudioId) -> None:
-		"""Archive the target studio."""
+    @abstractmethod
+    def count_active_companies(self, studio_id: StudioId) -> int:
+        """Return count of active companies attached to the studio."""
+
+    @abstractmethod
+    def archive(self, studio_id: StudioId) -> None:
+        """Archive the target studio."""

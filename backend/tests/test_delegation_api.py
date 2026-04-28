@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
+from auth.jwt_handler import JWTClaims, Role, encode_access_token
 from main import create_app
 
 
@@ -13,15 +14,28 @@ def _headers(
     roles: str = "TENANT_OWNER",
     company_id: str | None = None,
 ) -> dict[str, str]:
+    role_values = [
+        Role(name.strip())
+        for name in roles.split(",")
+        if name.strip()
+    ]
+    token = encode_access_token(
+        JWTClaims(
+            user_id=user_id,
+            studio_id=studio_id,
+            current_company_id=company_id,
+            roles=role_values,
+        )
+    )
     return {
-        "X-User-ID": user_id,
-        "X-Studio-ID": studio_id,
-        "X-Roles": roles,
-        **({"X-Company-ID": company_id} if company_id else {}),
+        "Authorization": f"Bearer {token}",
     }
 
 
-def _create_request(client: TestClient, target_studio_id: str = "s-provider") -> str:
+def _create_request(
+    client: TestClient,
+    target_studio_id: str = "s-provider",
+) -> str:
     payload = {
         "company_id": "c-1",
         "source_studio_id": "s-self",
@@ -182,9 +196,35 @@ def test_context_mismatch_source_studio_maps_to_422() -> None:
     response = client.post(
         "/delegations",
         json=payload,
-        headers=_headers(user_id="u-other-owner", studio_id="s-other-provider"),
+        headers=_headers(
+            user_id="u-other-owner",
+            studio_id="s-other-provider",
+        ),
     )
 
     assert response.status_code == 422
     body = response.json()
     assert body["detail"]["error"] == "invalid_context"
+
+
+def test_superadmin_can_create_delegation_without_matching_source_context(
+) -> None:
+    app = create_app()
+    client = TestClient(app)
+
+    payload = {
+        "company_id": "c-1",
+        "source_studio_id": "s-self",
+        "target_studio_id": "s-provider",
+    }
+    response = client.post(
+        "/delegations",
+        json=payload,
+        headers=_headers(
+            user_id="u-superadmin",
+            studio_id="s-other-provider",
+            roles="SUPERADMIN",
+        ),
+    )
+
+    assert response.status_code == 201

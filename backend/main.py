@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse
 
 from delegation.api import router as delegation_router
 from delegation.runtime import build_default_runtime
+from platform_api.api import router as platform_router
 from settings import settings
 
 
@@ -48,9 +49,13 @@ def create_app() -> FastAPI:
     # In-memory runtime wiring for delegation endpoints in template phase.
     app.state.delegation_runtime = build_default_runtime()
     app.include_router(delegation_router)
+    app.include_router(platform_router)
 
     @app.exception_handler(Exception)
-    async def handle_unexpected_error(_request: Request, exc: Exception) -> JSONResponse:
+    async def handle_unexpected_error(
+        _request: Request,
+        exc: Exception,
+    ) -> JSONResponse:
         """Return a safe generic payload for unhandled errors."""
         logger.exception("Unhandled application error", exc_info=exc)
         return JSONResponse(

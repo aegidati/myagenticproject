@@ -48,15 +48,26 @@ class InMemoryCompanyRepository(AbstractCompanyRepository):
     def get_by_id(self, company_id: CompanyId) -> Company | None:
         return self._companies.get(company_id)
 
-    def reassign_to_studio(self, company_id: CompanyId, studio_id: StudioId) -> None:
+    def reassign_to_studio(
+        self,
+        company_id: CompanyId,
+        studio_id: StudioId,
+    ) -> None:
         current = self._companies[company_id]
         self._companies[company_id] = replace(current, studio_id=studio_id)
 
 
 class InMemoryStudioRepository(AbstractStudioRepository):
-    def __init__(self, studios: dict[StudioId, Studio], companies: dict[CompanyId, Company]) -> None:
+    def __init__(
+        self,
+        studios: dict[StudioId, Studio],
+        companies: dict[CompanyId, Company],
+    ) -> None:
         self._studios = studios
         self._companies = companies
+
+    def list_all(self) -> list[Studio]:
+        return list(self._studios.values())
 
     def get_by_id(self, studio_id: StudioId) -> Studio | None:
         return self._studios.get(studio_id)
@@ -70,7 +81,10 @@ class InMemoryStudioRepository(AbstractStudioRepository):
 
     def archive(self, studio_id: StudioId) -> None:
         current = self._studios[studio_id]
-        self._studios[studio_id] = replace(current, status=StudioStatus.ARCHIVED)
+        self._studios[studio_id] = replace(
+            current,
+            status=StudioStatus.ARCHIVED,
+        )
 
 
 class InMemoryDelegationRequestRepository(AbstractDelegationRequestRepository):
@@ -113,7 +127,11 @@ class NoOpRoleMigrationService(AbstractUserRoleMigrationService):
 
 
 class NoOpBillingReevaluationHook(AbstractBillingReevaluationHook):
-    def request_re_evaluation(self, studio_id: StudioId, company_id: CompanyId) -> None:
+    def request_re_evaluation(
+        self,
+        studio_id: StudioId,
+        company_id: CompanyId,
+    ) -> None:
         return None
 
 
@@ -130,6 +148,7 @@ class DelegationRuntime:
 
     service: DelegationWorkflowService
     delegation_repo: AbstractDelegationRequestRepository
+    studio_repo: AbstractStudioRepository
 
 
 def build_default_runtime() -> DelegationRuntime:
@@ -200,7 +219,11 @@ def build_default_runtime() -> DelegationRuntime:
         audit_publisher=audit_publisher,
     )
 
-    return DelegationRuntime(service=service, delegation_repo=delegation_repo)
+    return DelegationRuntime(
+        service=service,
+        delegation_repo=delegation_repo,
+        studio_repo=studio_repo,
+    )
 
 
 def build_runtime_from_settings() -> DelegationRuntime:
@@ -297,4 +320,8 @@ def build_runtime_from_settings() -> DelegationRuntime:
         audit_publisher=audit_publisher,
     )
 
-    return DelegationRuntime(service=service, delegation_repo=delegation_repo)
+    return DelegationRuntime(
+        service=service,
+        delegation_repo=delegation_repo,
+        studio_repo=studio_repo,
+    )

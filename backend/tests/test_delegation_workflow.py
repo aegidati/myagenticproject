@@ -54,7 +54,11 @@ class InMemoryCompanyRepo(AbstractCompanyRepository):
     def get_by_id(self, company_id: CompanyId) -> Company | None:
         return self._companies.get(company_id)
 
-    def reassign_to_studio(self, company_id: CompanyId, studio_id: StudioId) -> None:
+    def reassign_to_studio(
+        self,
+        company_id: CompanyId,
+        studio_id: StudioId,
+    ) -> None:
         current = self._companies[company_id]
         self._companies[company_id] = replace(current, studio_id=studio_id)
 
@@ -68,6 +72,9 @@ class InMemoryStudioRepo(AbstractStudioRepository):
         self._studios = studios
         self._companies = companies
 
+    def list_all(self) -> list[Studio]:
+        return list(self._studios.values())
+
     def get_by_id(self, studio_id: StudioId) -> Studio | None:
         return self._studios.get(studio_id)
 
@@ -80,7 +87,10 @@ class InMemoryStudioRepo(AbstractStudioRepository):
 
     def archive(self, studio_id: StudioId) -> None:
         current = self._studios[studio_id]
-        self._studios[studio_id] = replace(current, status=StudioStatus.ARCHIVED)
+        self._studios[studio_id] = replace(
+            current,
+            status=StudioStatus.ARCHIVED,
+        )
 
 
 class InMemoryDelegationRequestRepo(AbstractDelegationRequestRepository):
@@ -132,7 +142,11 @@ class BillingHookSpy(AbstractBillingReevaluationHook):
     def __init__(self) -> None:
         self.calls: list[tuple[StudioId, CompanyId]] = []
 
-    def request_re_evaluation(self, studio_id: StudioId, company_id: CompanyId) -> None:
+    def request_re_evaluation(
+        self,
+        studio_id: StudioId,
+        company_id: CompanyId,
+    ) -> None:
         self.calls.append((studio_id, company_id))
 
 
@@ -150,11 +164,17 @@ class SnapshotTransactionManager(AbstractTransactionManager):
             for obj, state in zip(self._objects, snapshots):
                 for key, old_value in state.items():
                     current_value = obj.__dict__.get(key)
-                    if isinstance(current_value, dict) and isinstance(old_value, dict):
+                    if (
+                        isinstance(current_value, dict)
+                        and isinstance(old_value, dict)
+                    ):
                         current_value.clear()
                         current_value.update(old_value)
                         continue
-                    if isinstance(current_value, list) and isinstance(old_value, list):
+                    if (
+                        isinstance(current_value, list)
+                        and isinstance(old_value, list)
+                    ):
                         current_value.clear()
                         current_value.extend(old_value)
                         continue
@@ -210,7 +230,13 @@ def _service(companies, studios, fail_migration: bool = False):
     role_service = RoleMigrationSpy(fail=fail_migration)
     billing_hook = BillingHookSpy()
     tx = SnapshotTransactionManager(
-        [company_repo, studio_repo, delegation_repo, role_service, billing_hook]
+        [
+            company_repo,
+            studio_repo,
+            delegation_repo,
+            role_service,
+            billing_hook,
+        ]
     )
     service = DelegationWorkflowService(
         company_repo=company_repo,
@@ -239,7 +265,10 @@ def test_request_delegation_creates_pending_request(ids, stores):
     assert req.status == DelegationStatus.PENDING
 
 
-def test_accept_delegation_transfers_company_and_archives_old_self(ids, stores):
+def test_accept_delegation_transfers_company_and_archives_old_self(
+    ids,
+    stores,
+):
     companies, studios = stores
     service, _, role_service, billing_hook = _service(companies, studios)
 
@@ -251,7 +280,10 @@ def test_accept_delegation_transfers_company_and_archives_old_self(ids, stores):
         requested_by="user-1",
     )
 
-    accepted = service.accept_delegation(request_id="req-1", accepted_by="owner-provider")
+    accepted = service.accept_delegation(
+        request_id="req-1",
+        accepted_by="owner-provider",
+    )
 
     assert accepted.status == DelegationStatus.ACCEPTED
     assert companies[ids["company"]].studio_id == ids["target"]
@@ -278,7 +310,11 @@ def test_reject_delegation_marks_request_rejected(ids, stores):
         requested_by="user-1",
     )
 
-    rejected = service.reject_delegation("req-1", rejected_by="owner-provider", reason="not now")
+    rejected = service.reject_delegation(
+        "req-1",
+        rejected_by="owner-provider",
+        reason="not now",
+    )
 
     assert rejected.status == DelegationStatus.REJECTED
     assert rejected.rejection_reason == "not now"
@@ -286,7 +322,10 @@ def test_reject_delegation_marks_request_rejected(ids, stores):
 
 def test_target_studio_must_be_provider(ids, stores):
     companies, studios = stores
-    studios[ids["target"]] = replace(studios[ids["target"]], studio_type=StudioType.SELF)
+    studios[ids["target"]] = replace(
+        studios[ids["target"]],
+        studio_type=StudioType.SELF,
+    )
     service, _, _, _ = _service(companies, studios)
 
     with pytest.raises(InvalidTargetStudioError):
@@ -315,7 +354,10 @@ def test_company_not_found_raises_error(ids, stores):
 
 def test_company_archived_raises_error(ids, stores):
     companies, studios = stores
-    companies[ids["company"]] = replace(companies[ids["company"]], status=CompanyStatus.ARCHIVED)
+    companies[ids["company"]] = replace(
+        companies[ids["company"]],
+        status=CompanyStatus.ARCHIVED,
+    )
     service, _, _, _ = _service(companies, studios)
 
     with pytest.raises(CompanyArchivedError):
